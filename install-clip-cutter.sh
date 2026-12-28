@@ -1,11 +1,18 @@
 #!/bin/bash
-# Clip Cutter installer. Run it in Terminal:  bash ~/Downloads/install-clip-cutter.sh
+# Clip Cutter installer. Paste this into Terminal:
+#   bash <(curl -fsSL https://raw.githubusercontent.com/vincentlaguardia/clip-cutter/main/install-clip-cutter.sh)
+# It installs everything Clip Cutter needs: Homebrew, yt-dlp and ffmpeg, if they are missing.
 # It puts "Clip Cutter" in your personal Applications folder. Run it again to repair or update.
 # To remove it: delete ~/Applications/Clip Cutter.app and ~/Library/Application Support/Clip Cutter
 set -e
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 [ "$(uname)" = "Darwin" ] || { echo "This installer is for a Mac."; exit 1; }
-command -v brew >/dev/null || { echo "Homebrew is missing. Install it from https://brew.sh, then run this again."; exit 1; }
+if ! command -v brew >/dev/null; then
+  echo "First, installing Homebrew, which Clip Cutter uses to get its video tools."
+  echo "It will ask for your Mac password. Nothing shows while you type it."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || true
+  command -v brew >/dev/null || { echo "Homebrew didn't install, so Clip Cutter can't continue. Try again, or see https://brew.sh"; exit 1; }
+fi
 for tool in yt-dlp ffmpeg; do
   command -v "$tool" >/dev/null || { echo "Installing $tool..."; brew install "$tool"; }
 done
@@ -562,13 +569,14 @@ button:focus-visible{outline:1px dotted #0a0a0a;outline-offset:-6px}
 .screen{background:#000;box-shadow:0 0 0 1px #0a0a0a,0 0 0 2px #808080,1px 1px 0 2px #fff;margin:2px;aspect-ratio:16/9;max-height:52vh;position:relative;display:grid;place-items:center;color:#fff;text-align:center}
 .screen iframe,.screen #player{position:absolute;inset:0;width:100%;height:100%;border:0}
 .screen p{max-width:36ch;padding:20px;margin:0}
-.tape{position:relative;height:30px;background:#fff;box-shadow:var(--down);touch-action:none;cursor:pointer;margin:20px 2px 40px}
-.tape.off{background:var(--face);pointer-events:none}
-.tape.off .mark,.tape.off .piece{visibility:hidden}
-.piece{position:absolute;top:2px;bottom:2px;background:#604977;pointer-events:none}
-.head{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#e00000;pointer-events:none}
-.mark{position:absolute;top:-7px;bottom:-7px;width:13px;background:var(--face);box-shadow:var(--up);cursor:ew-resize;touch-action:none}
-#m0{margin-left:-13px} #m1{margin-left:0}
+.tape{position:relative;height:58px;background:#371e51;box-shadow:var(--down);touch-action:none;cursor:pointer;margin:22px 0 42px}
+.tape.off{opacity:.45;pointer-events:none}
+.piece{position:absolute;top:2px;bottom:2px;background:#89759e;pointer-events:none}
+.head{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.mark{position:absolute;top:-9px;bottom:-9px;width:32px;cursor:ew-resize;touch-action:none}
+#m0{margin-left:-27px} #m1{margin-left:-5px}
+.mark svg{width:100%;height:100%;display:block;overflow:visible}
+.mark path{stroke:#ffc917;stroke-width:5;stroke-linecap:round;fill:none}
 .ends{position:absolute;top:calc(100% + 9px);left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;color:var(--soft);pointer-events:none}
 .ends button{pointer-events:auto;height:24px;padding:0 10px;margin-top:2px;color:var(--ink)}
 .times{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end}
@@ -616,8 +624,8 @@ footer{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
 <div class="screen" id="screen"><p id="note">Paste a YouTube link above and the video plays here.</p></div>
 <div class="tape off" id="tape">
   <div class="piece" id="piece"></div><div class="head" id="head" hidden></div>
-  <div class="mark" id="m0" role="slider" tabindex="0" aria-label="Start"></div>
-  <div class="mark" id="m1" role="slider" tabindex="0" aria-label="End"></div>
+  <div class="mark" id="m0" role="slider" tabindex="0" aria-label="Start"><svg viewBox="0 0 32 76" preserveAspectRatio="none"><path d="M29 3C28 24 26 48 25 73"/></svg></div>
+  <div class="mark" id="m1" role="slider" tabindex="0" aria-label="End"><svg viewBox="0 0 32 76" preserveAspectRatio="none"><path d="M6 3C6 28 4 50 3 73"/></svg></div>
   <div class="ends"><span id="from"></span><button type="button" id="zoom" hidden></button><span id="total"></span></div>
 </div>
 <form id="form">

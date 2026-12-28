@@ -1,11 +1,18 @@
 #!/bin/bash
-# Clip Cutter installer. Run it in Terminal:  bash ~/Downloads/install-clip-cutter.sh
+# Clip Cutter installer. Paste this into Terminal:
+#   bash <(curl -fsSL https://raw.githubusercontent.com/vincentlaguardia/clip-cutter/main/install-clip-cutter.sh)
+# It installs everything Clip Cutter needs: Homebrew, yt-dlp and ffmpeg, if they are missing.
 # It puts "Clip Cutter" in your personal Applications folder. Run it again to repair or update.
 # To remove it: delete ~/Applications/Clip Cutter.app and ~/Library/Application Support/Clip Cutter
 set -e
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 [ "$(uname)" = "Darwin" ] || { echo "This installer is for a Mac."; exit 1; }
-command -v brew >/dev/null || { echo "Homebrew is missing. Install it from https://brew.sh, then run this again."; exit 1; }
+if ! command -v brew >/dev/null; then
+  echo "First, installing Homebrew, which Clip Cutter uses to get its video tools."
+  echo "It will ask for your Mac password. Nothing shows while you type it."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || true
+  command -v brew >/dev/null || { echo "Homebrew didn't install, so Clip Cutter can't continue. Try again, or see https://brew.sh"; exit 1; }
+fi
 for tool in yt-dlp ffmpeg; do
   command -v "$tool" >/dev/null || { echo "Installing $tool..."; brew install "$tool"; }
 done

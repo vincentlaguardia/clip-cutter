@@ -6,13 +6,15 @@ A small Mac app for saving just one part of a YouTube video. Paste a link, mark 
 
 ## Install
 
-You need a Mac with [Homebrew](https://brew.sh). Paste this into Terminal:
+On a Mac, paste this into Terminal and press return:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vincentlaguardia/clip-cutter/main/install-clip-cutter.sh -o /tmp/install-clip-cutter.sh && bash /tmp/install-clip-cutter.sh
+bash <(curl -fsSL https://raw.githubusercontent.com/vincentlaguardia/clip-cutter/main/install-clip-cutter.sh)
 ```
 
-The installer adds yt-dlp and ffmpeg if they're missing and puts Clip Cutter in the Applications folder inside your home folder. Run it again to update or repair the app.
+That one command installs everything: Homebrew, yt-dlp and ffmpeg if they're missing, then Clip Cutter itself. If your Mac doesn't have Homebrew yet, you'll be asked for your Mac password and it can take several minutes.
+
+Clip Cutter goes in the Applications folder inside your home folder. Run the command again to update or repair it.
 
 ## Features
 
