@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+app/token
+app/settings.json
+app/server.log
+app/last-download.log
+app/working/

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clip Cutter</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABmUlEQVR4XuWXsU6EQBCGV2PEwENIT2VnztKO0mhNZX1WvINU1lpxiZVX0xgTGmkstKGz4CUgsTCa2WRxWdjZAfZOE/+EXLgbZr4ZZmf3GPvv2oECuK77tY1CNE3D48naEzd1XW+UwfO8Qf8tAOj48Iw5jsOcg/3hz4m/ZcW9NrkOgE2dnh9xdy+P76jbXZtBp2hjFXhav7avElMH4Hq1nJKEIlhQH/z6ZIw1Bo+9CoRhaAHiR1mW/Z0egHmjzhxjE14Uz2gGMD/KskRt5FkDtjKEEQCEQcCA8X0fhUiShINWVcWCIOhMRBKACWKOyAAYBFYFaGpd9qBRAJh0EFjw0QAPi5M51R4UuQKU4GoV5Ox1IgFQggvJEKLr4zieDjAmuKw0TUmvi1SBKYqiiPRYby8wzW5M6pITUxKGj04dgDzPSdQ2ZfVQenNZcLaru0XLqH6nHkx7p9Qxgk1FBJADy0GGbIZOx6MFjm+Xb3x7FZe4F84oNlZWASUjnY0VgDmyAkD5Z6Wzsd6EaqlNTTgLACRnpnvPFJtf0zcly8wt7YJDHwAAAABJRU5ErkJggg==">
+<style>
+/* Windows 95 on a teal desktop. Raised = light top-left; sunken = the reverse. */
+:root{--desk:#377e7f;--face:#c0c0c0;--ink:#0a0a0a;--soft:#3c3c3c;--grey:#808080;--lit:#dfdfdf;--focus:#2a5cc8;--bad:#a00000;
+ --title:linear-gradient(90deg,#371e51,#cabadb 90%);
+ --up:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+ --down:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;
+ --press:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080,inset -2px -2px #dfdfdf}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;min-height:100vh;background:var(--desk);color:var(--ink);font:14px/1.4 Tahoma,"MS Sans Serif",Geneva,Verdana,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.win{background:var(--face);box-shadow:var(--up);padding:3px}
+.bar95{background:var(--title);color:#fff;display:flex;align-items:center;gap:6px;height:26px;padding:0 4px 0 6px}
+.bar95 h1,.bar95 h2{font-size:14px;font-weight:700;margin:0;flex:1}
+.bar95 img{width:16px;height:16px}
+.bar95 button{color:var(--ink);min-width:0;width:20px;height:18px;padding:0;font-size:13px;line-height:1;font-weight:700}
+.in{padding:14px 13px}
+input,select,button{font:inherit;color:inherit;border:0}
+input[type=text],input[type=url],select,.path{background:#fff;box-shadow:var(--down);padding:6px 8px;width:100%;height:32px;min-width:0}
+select{appearance:none;-webkit-appearance:none;padding-right:30px;background:#fff url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='28'><path fill='%23c0c0c0' d='M0 0h22v28H0z'/><path fill='%23fff' d='M0 0h22v1H1v27H0z'/><path fill='%230a0a0a' d='M22 0v28H0v-1h21V0z'/><path fill='%23808080' d='M21 1v26H1v-1h19V1z'/><path d='M7 12h7v1H7zM8 13h5v1H8zM9 14h3v1H9zM10 15h1v1h-1z'/></svg>") right 2px center no-repeat}
+button{cursor:pointer;background:var(--face);box-shadow:var(--up);padding:0 14px;height:32px;min-width:76px;flex:none;white-space:nowrap}
+button:active:not(:disabled){box-shadow:var(--press);padding-top:2px}
+button:disabled{color:var(--grey);text-shadow:1px 1px #fff;cursor:default}
+input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+button:focus-visible{outline:1px dotted #0a0a0a;outline-offset:-6px}
+.bar95 button:focus-visible{outline-offset:-4px}
+.mark:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.link{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:12px}
+.link p{grid-column:2;margin:0;color:var(--bad)}
+.screen{background:#000;box-shadow:0 0 0 1px #0a0a0a,0 0 0 2px #808080,1px 1px 0 2px #fff;margin:2px;aspect-ratio:16/9;max-height:52vh;position:relative;display:grid;place-items:center;color:#fff;text-align:center}
+.screen iframe,.screen #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen p{max-width:36ch;padding:20px;margin:0}
+.tape{position:relative;height:30px;background:#fff;box-shadow:var(--down);touch-action:none;cursor:pointer;margin:20px 2px 40px}
+.tape.off{background:var(--face);pointer-events:none}
+.tape.off .mark,.tape.off .piece{visibility:hidden}
+.piece{position:absolute;top:2px;bottom:2px;background:#604977;pointer-events:none}
+.head{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#e00000;pointer-events:none}
+.mark{position:absolute;top:-7px;bottom:-7px;width:13px;background:var(--face);box-shadow:var(--up);cursor:ew-resize;touch-action:none}
+#m0{margin-left:-13px} #m1{margin-left:0}
+.ends{position:absolute;top:calc(100% + 9px);left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;color:var(--soft);pointer-events:none}
+.ends button{pointer-events:auto;height:24px;padding:0 10px;margin-top:2px;color:var(--ink)}
+.times{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end}
+.time label,.opts>div>label{display:block;margin-bottom:4px}
+.time div,.pick{display:flex;gap:6px}
+.time input{font-variant-numeric:tabular-nums}
+.time button{padding:0 10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.opts>.wide{grid-column:1/-1}
+.path{background:var(--face);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.check{display:flex;gap:9px;align-items:flex-start}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:17px;height:17px;margin:1px 0 0;background:#fff;box-shadow:var(--down)}
+.check input:checked{background:#fff url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'><path d='M4 7v3l3 3 6-6V4L7 10z'/></svg>")}
+.go{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.go .main{font-weight:700;padding:0 22px;height:36px;outline:1px solid #0a0a0a}
+.go .main:focus-visible{outline:1px dotted #0a0a0a;outline-offset:-6px}
+.go p{margin:0;color:var(--bad);font-weight:700}
+ul,.empty{list-style:none;margin:0 0 12px;padding:3px;background:#fff;box-shadow:var(--down)}
+.empty{padding:14px 12px;color:var(--soft)}
+li{padding:9px 9px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center}
+li+li{border-top:1px solid var(--face)}
+li strong{overflow-wrap:anywhere} li span{color:var(--soft)} li .err{color:var(--bad)}
+li .acts{grid-row:1/3;grid-column:2;display:flex;gap:6px;align-items:center}
+li .acts button{height:28px;padding:0 10px;min-width:62px}
+.bar{grid-column:1/-1;height:20px;padding:3px;margin-top:5px;background:var(--face);box-shadow:inset 1px 1px #808080,inset -1px -1px #fff}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#604977 0 9px,transparent 9px 11px)}
+footer{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+.gone{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgb(55 126 127/.7)}
+.gone .win{width:min(400px,92vw)} .gone p{margin:0;padding:20px 16px}
+[hidden]{display:none!important}
+@media(max-width:700px){.times>button{justify-self:start}.times,.opts,.link{grid-template-columns:minmax(0,1fr)}.link p{grid-column:1}li{grid-template-columns:1fr}li .acts{grid-row:auto;grid-column:1;margin-top:5px}}
+</style>
+</head>
+<body>
+<div class="gone" id="gone" role="alert" hidden><div class="win"><div class="bar95"><h2>Clip Cutter</h2></div><p>Clip Cutter has stopped. Open it again from its icon.</p></div></div>
+<main>
+<section class="win">
+<div class="bar95"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABmUlEQVR4XuWXsU6EQBCGV2PEwENIT2VnztKO0mhNZX1WvINU1lpxiZVX0xgTGmkstKGz4CUgsTCa2WRxWdjZAfZOE/+EXLgbZr4ZZmf3GPvv2oECuK77tY1CNE3D48naEzd1XW+UwfO8Qf8tAOj48Iw5jsOcg/3hz4m/ZcW9NrkOgE2dnh9xdy+P76jbXZtBp2hjFXhav7avElMH4Hq1nJKEIlhQH/z6ZIw1Bo+9CoRhaAHiR1mW/Z0egHmjzhxjE14Uz2gGMD/KskRt5FkDtjKEEQCEQcCA8X0fhUiShINWVcWCIOhMRBKACWKOyAAYBFYFaGpd9qBRAJh0EFjw0QAPi5M51R4UuQKU4GoV5Ox1IgFQggvJEKLr4zieDjAmuKw0TUmvi1SBKYqiiPRYby8wzW5M6pITUxKGj04dgDzPSdQ2ZfVQenNZcLaru0XLqH6nHkx7p9Qxgk1FBJADy0GGbIZOx6MFjm+Xb3x7FZe4F84oNlZWASUjnY0VgDmyAkD5Z6Wzsd6EaqlNTTgLACRnpnvPFJtf0zcly8wt7YJDHwAAAABJRU5ErkJggg==" alt=""><h1>Clip Cutter</h1><button type="button" id="shut" aria-label="Close video" title="Close video" hidden>&#215;</button></div>
+<div class="in">
+<div class="link">
+  <label for="url">YouTube link:</label>
+  <input type="url" id="url" placeholder="Paste a link here" autocomplete="off" spellcheck="false" autofocus>
+  <p id="urlerr" role="alert" hidden></p>
+</div>
+<div class="screen" id="screen"><p id="note">Paste a YouTube link above and the video plays here.</p></div>
+<div class="tape off" id="tape">
+  <div class="piece" id="piece"></div><div class="head" id="head" hidden></div>
+  <div class="mark" id="m0" role="slider" tabindex="0" aria-label="Start"></div>
+  <div class="mark" id="m1" role="slider" tabindex="0" aria-label="End"></div>
+  <div class="ends"><span id="from"></span><button type="button" id="zoom" hidden></button><span id="total"></span></div>
+</div>
+<form id="form">
+<div class="times">
+  <div class="time"><label for="t0">Start</label><div><input type="text" id="t0" value="0:00" autocomplete="off"><button type="button" id="b0" disabled>Mark start here</button></div></div>
+  <div class="time"><label for="t1">End</label><div><input type="text" id="t1" placeholder="1:09:15" autocomplete="off"><button type="button" id="b1" disabled>Mark end here</button></div></div>
+  <button type="button" id="test" disabled>Play the clip</button>
+</div>
+<div class="opts">
+  <div><label for="quality">Save as</label><select id="quality">
+    <option value="1080">Video, up to 1080p (MP4)</option><option value="best">Video, highest resolution available (MP4)</option>
+    <option value="720">Video, 720p, smaller file (MP4)</option><option value="wav">Sound only (WAV)</option><option value="mp3">Sound only (MP3)</option></select></div>
+  <div><label for="name">File name</label><input type="text" id="name" placeholder="Uses the video title" autocomplete="off" maxlength="150"></div>
+  <div class="wide"><label for="browse">Save to</label><div class="pick"><div class="path" id="path"></div><button type="button" id="browse" aria-describedby="path">Browse...</button></div></div>
+  <label class="check wide" id="exactrow"><input type="checkbox" id="exact" checked><span>Cut on the exact moment. Turn off to keep the original quality untouched, but the clip may start a few seconds early.</span></label>
+</div>
+<div class="go"><button class="main" id="go">Download clip</button><span id="len"></span><p id="err" role="alert"></p></div>
+</form>
+</div></section>
+<section class="win">
+<div class="bar95"><h2>Your clips</h2><button type="button" id="mini" aria-label="Minimize" title="Minimize" aria-expanded="true" aria-controls="clips">_</button></div>
+<div class="in" id="clips">
+<p class="empty" id="empty">Clips you download show up here.</p>
+<ul id="list" hidden></ul>
+<footer><button type="button" id="folder">Open folder</button><button type="button" id="update">Update downloader</button><span id="upd" role="status"></span></footer>
+</div></section>
+</main>
+<script>
+const TOKEN="__TOKEN__",$=id=>document.getElementById(id);
+let video=null,player=null,ready=false,dur=0,S=0,E=null,stopAt=null,title="",loadNo=0,A=0,B=0,zoomed=false,folderErr=null;
+const r1=x=>Math.round(x*10)/10;
+function fmt(x){let t=Math.round(x*10),d=t%10,s=Math.floor(t/10),h=Math.floor(s/3600),m=Math.floor(s/60)%60;s%=60;
+  return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")+(d?"."+d:"")}
+function parse(v){v=v.trim().toLowerCase();let m;
+  if(/^\d+(\.\d+)?$/.test(v))return r1(+v);
+  if(/^\d+(:\d{1,2}){1,2}(\.\d+)?$/.test(v))return r1(v.split(":").reduce((a,b)=>a*60+ +b,0));
+  if(v&&(m=v.match(/^(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+(?:\.\d+)?)s?)?$/)))return r1((+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0));
+  return null}
+function readLink(v){try{const u=new URL(/^https?:/i.test(v)?v:"https://"+v),h=u.hostname.replace(/^(www|m|music)\./,"");let id=null;
+  if(h==="youtu.be")id=u.pathname.slice(1).split("/")[0];
+  else if(h==="youtube.com"||h==="youtube-nocookie.com")id=u.searchParams.get("v")||(u.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/]+)/)||[])[1];
+  if(!/^[\w-]{11}$/.test(id||""))return null;
+  return{id,t:parse(u.searchParams.get("t")||u.searchParams.get("start")||"")||0}}catch{return null}}
+async function post(path,body={}){let r;
+  try{r=await fetch(path,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(body)})}
+  catch{throw Error("Clip Cutter has stopped. Open it again from its icon.")}
+  const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+
+/* preview player */
+let api;
+function loadApi(){return api||(api=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement("script");
+  s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{api=null;no()};document.head.append(s)}))}
+function note(t){$("screen").innerHTML="";const p=document.createElement("p");p.textContent=t;$("screen").append(p)}
+const blocked="This video can't be previewed here. You can still download from it: type the start and end times below.";
+async function open(id,t){const n=++loadNo;video=id;title="";ready=false;dur=0;stopAt=null;S=t;E=null;$("t1").value="";
+  try{player&&player.destroy()}catch{}player=null;note("Loading the video.");draw();
+  try{await loadApi()}catch{if(n===loadNo)note(blocked);return}
+  if(n!==loadNo)return;
+  $("screen").innerHTML='<div id="player"></div>';
+  player=new YT.Player("player",{videoId:id,playerVars:{start:Math.floor(t),rel:0,playsinline:1},events:{
+    onReady(){if(n===loadNo){ready=true;draw()}},
+    onError(){if(n===loadNo){ready=false;try{player.destroy()}catch{}player=null;note(blocked);draw()}}}})}
+setInterval(()=>{if(!ready||!player)return;let now=0;
+  try{now=player.getCurrentTime()||0;const d=player.getDuration()||0;title=(player.getVideoData()||{}).title||title;
+    if(d&&Math.abs(d-dur)>.5){dur=d;view(small());draw()}}catch{return}
+  if(dur){$("head").hidden=now<A||now>B;$("head").style.left=100*(now-A)/(B-A)+"%"}
+  if(stopAt!==null&&now>=stopAt){player.pauseVideo();stopAt=null}},100);
+
+/* The tape shows A to B: the whole video, or just around the clip when it is short. */
+function view(z){zoomed=!!z&&dur>0&&E!==null&&E>S;
+  if(zoomed){const pad=Math.max(5,E-S);A=Math.max(0,S-pad);B=Math.min(dur,E+pad)}else{A=0;B=dur}}
+const small=()=>dur>0&&E!==null&&E>S&&(E-S)/dur<.15;
+$("zoom").onclick=()=>{view(!zoomed);draw()};
+
+/* start and end */
+function draw(skip){const ok=dur>0;$("shut").hidden=!video;$("tape").classList.toggle("off",!ok);
+  if(!ok)$("head").hidden=true;
+  if(skip!==0)$("t0").value=fmt(S);if(skip!==1&&E!==null)$("t1").value=fmt(E);
+  const w=B-A||1,pos=x=>Math.max(0,Math.min(1,(x-A)/w)),a=ok?pos(S):0,b=ok&&E!==null?pos(E):1;
+  $("m0").style.left=100*a+"%";$("m1").style.left=100*b+"%";
+  $("piece").style.left=100*a+"%";$("piece").style.width=100*Math.max(0,b-a)+"%";
+  [["m0",S],["m1",E===null?dur:E]].forEach(([m,v])=>{$(m).setAttribute("aria-valuemin",0);$(m).setAttribute("aria-valuemax",Math.round(dur));
+    $(m).setAttribute("aria-valuenow",Math.round(v));$(m).setAttribute("aria-valuetext",fmt(v))});
+  $("from").textContent=ok?fmt(A):"";$("total").textContent=ok?fmt(B):"";
+  $("zoom").hidden=!zoomed&&!small();$("zoom").textContent=zoomed?"Show whole video":"Zoom in on clip";$("b0").disabled=$("b1").disabled=!ready;$("test").disabled=!ready||E===null||E<=S;
+  $("len").textContent=E!==null&&E>S?"Clip length "+fmt(E-S):"";$("err").textContent=""}
+const clamp=x=>r1(Math.max(0,dur?Math.min(dur,x):x));
+function set(i,x,skip,keep){x=clamp(x);if(i)E=x;else S=x;if(!keep)view(small());draw(skip)}
+$("b0").onclick=()=>{set(0,player.getCurrentTime());if(E!==null&&E<=S){E=null;$("t1").value="";view();draw()}};
+$("b1").onclick=()=>set(1,player.getCurrentTime());
+[0,1].forEach(i=>{const f=$("t"+i),m=$("m"+i);
+  f.oninput=()=>{const v=parse(f.value);if(i&&!f.value.trim()){E=null;view();draw(1)}else if(v!==null)set(i,v,i)};
+  f.onblur=()=>{if(parse(f.value)!==null)draw()};
+  m.onpointerdown=e=>{e.preventDefault();e.stopPropagation();m.focus();m.setPointerCapture(e.pointerId);
+    m.onpointermove=e=>{let x=at(e);x=i?Math.max(S+.1,x):Math.min((E===null?dur:E)-.1,x);set(i,x,undefined,true);stopAt=null;player&&player.seekTo(i?E:S,false)};
+    m.onpointerup=m.onpointercancel=()=>{m.onpointermove=null;player&&ready&&player.seekTo(i?E??dur:S,true)}};
+  m.onkeydown=e=>{const step={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!step)return;e.preventDefault();
+    let x=(i?(E===null?dur:E):S)+step*(e.shiftKey?10:1);x=i?Math.max(S+.1,x):Math.min((E===null?dur:E)-.1,x);set(i,x,undefined,true);stopAt=null;player&&player.seekTo(i?E:S,true)}});
+function at(e){const b=$("tape").getBoundingClientRect();return A+(B-A)*Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))}
+$("tape").onpointerdown=e=>{if(ready&&dur){stopAt=null;player.seekTo(at(e),true)}};
+$("test").onclick=()=>{stopAt=null;player.seekTo(S,true);player.playVideo();setTimeout(()=>stopAt=E,400)};
+let last="";
+$("url").oninput=()=>{const v=$("url").value.trim();if(v===last)return;last=v;const k=v&&readLink(v);
+  $("urlerr").hidden=!v||!!k;$("urlerr").textContent="That isn't a link to a YouTube video. Copy it from the video's page or its Share button.";
+  if(k)open(k.id,k.t);else{++loadNo;video=null;ready=false;dur=0;try{player&&player.destroy()}catch{}player=null;note("Paste a YouTube link above and the video plays here.");draw()}};
+$("quality").onchange=()=>$("exactrow").hidden=["wav","mp3"].includes($("quality").value);
+$("form").onsubmit=async e=>{e.preventDefault();const say=t=>$("err").textContent=t,a=parse($("t0").value),b=parse($("t1").value);say("");
+  if(!video)return say("Paste a YouTube link first.");
+  if(a===null)return say("Write the start time like 1:08:00.");
+  if(b===null)return say("Set where the clip ends, like 1:09:15.");
+  if(b<=a)return say("The end has to come after the start.");
+  if(dur&&a>=dur)return say("The start is past the end of the video.");
+  $("go").disabled=true;
+  try{await post("/clip",{video,start:a,end:b,quality:$("quality").value,exact:$("exact").checked,name:$("name").value,title});$("name").value=""}
+  catch(x){say(x.message)}$("go").disabled=false};
+$("folder").onclick=()=>post("/folder").catch(x=>$("upd").textContent=x.message);
+$("update").onclick=()=>post("/update").catch(x=>$("upd").textContent=x.message);
+
+$("browse").onclick=async()=>{$("err").textContent="";try{await post("/choose")}catch(x){$("err").textContent=x.message}};
+$("shut").onclick=()=>{$("url").value="";$("url").oninput();$("url").focus()};
+$("mini").onclick=()=>{const h=$("clips").hidden=!$("clips").hidden,b=$("mini"),t=h?"Restore":"Minimize";b.textContent=h?"\u25a1":"_";b.title=t;b.setAttribute("aria-label",t);b.setAttribute("aria-expanded",!h)};
+
+/* list of clips */
+const words={waiting:"Waiting for the other clips",finding:"Finding the video",saving:"Downloading",done:"Saved",cancelled:"Cancelled"};
+function show(d){$("path").textContent=$("path").title=d.folder;$("browse").disabled=d.choosing;if(d.folder_error&&d.folder_error!==folderErr)$("err").textContent=d.folder_error;folderErr=d.folder_error;
+  $("empty").hidden=d.jobs.length>0;$("list").hidden=!d.jobs.length;
+  const had=document.activeElement&&document.activeElement.dataset.k;
+  $("list").replaceChildren(...d.jobs.map(j=>{const li=document.createElement("li"),n=document.createElement("strong"),s=document.createElement("span"),a=document.createElement("div");
+    n.textContent=j.file||j.title;a.className="acts";
+    const range=fmt(j.start)+" to "+fmt(j.end);
+    if(j.status==="failed"){s.textContent=j.error;s.className="err"}
+    else s.textContent=words[j.status]+(j.status==="saving"&&j.percent?" "+j.percent+"%":"")+", "+range+(j.megabytes?", "+j.megabytes+" MB":"");
+    const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.dataset.k=j.id+t;b.onclick=()=>f().catch(x=>{s.textContent=x.message;s.className="err"});a.append(b)};
+    if(j.status==="done")btn("Show in Finder",()=>post("/reveal",{job:j.id}));
+    if(j.status==="failed"||j.status==="cancelled")btn("Try again",async()=>{await post("/clip",j);await post("/remove",{job:j.id})});
+    if(["waiting","finding","saving"].includes(j.status))btn("Cancel",()=>post("/cancel",{job:j.id}));
+    else btn("Clear",()=>post("/remove",{job:j.id}));
+    li.append(n,s,a);
+    if(["finding","saving"].includes(j.status)){const b=document.createElement("div"),i=document.createElement("i");b.className="bar";i.style.width=j.percent+"%";b.append(i);li.append(b)}
+    return li}));
+  if(had){const b=[...document.querySelectorAll("[data-k]")].find(x=>x.dataset.k===had);b&&b.focus()}
+  if(d.update){$("upd").textContent=d.update.text;$("update").disabled=d.update.busy}}
+(function listen(){const es=new EventSource("/events?"+TOKEN);let fails=0;
+  es.onmessage=e=>{fails=0;$("gone").hidden=true;show(JSON.parse(e.data))};
+  es.onerror=()=>{if(++fails>2)$("gone").hidden=false;if(es.readyState===2)setTimeout(listen,4000)}})();
+draw();
+</script>
+</body>
+</html>
